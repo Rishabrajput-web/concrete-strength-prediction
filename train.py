@@ -1,5 +1,7 @@
 """Train and compare models for concrete compressive strength prediction."""
 import json
+from pathlib import Path
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -21,8 +23,21 @@ RENAME = {
 TARGET = "strength"
 
 
-def load_data(path="data/concrete.csv"):
-    df = pd.read_csv(path)
+DATA_URL = ("https://raw.githubusercontent.com/ybifoundation/Dataset/main/"
+            "Concrete%20Compressive%20Strength.csv")
+
+
+def _find_csv():
+    """Look for the dataset next to this file; fall back to downloading it."""
+    here = Path(__file__).resolve().parent
+    for p in (here / "data" / "concrete.csv", here / "concrete.csv"):
+        if p.exists():
+            return str(p)
+    return DATA_URL
+
+
+def load_data(path=None):
+    df = pd.read_csv(path or _find_csv())
     df.columns = [c.strip() for c in df.columns]
     df = df.rename(columns=RENAME)
     df = df.rename(columns={df.columns[-1]: TARGET})
